@@ -1,0 +1,35 @@
+digraph C {
+graph [rankdir=TB, bgcolor="white", pad=0.3, nodesep=0.45, ranksep=0.6, label="Диаграмма классов ПР15 (вариант 16)", labelloc=t, fontname="Times New Roman,", fontsize=14];
+node [shape=record, style="filled", fontname="Times New Roman,", fontsize=10, color="#2F5597", fillcolor="#F7FBFF"];
+edge [fontname="Times New Roman,", fontsize=9, color="#555555"];
+ch [label="{«interface»\nNotificationChannel||+ supports(NotificationRequest) boolean\l+ send(NotificationRequest) NotificationResult\l}"];
+em [label="{EmailChannel||+ supports(r) boolean   // не пустой, содержит @\l+ send(r) NotificationResult\l}"];
+sms [label="{SmsChannel|~ MIN_LENGTH = 11 : int\l|+ supports(r) boolean   // +, длина ≥ 11, цифры\l+ send(r) NotificationResult\l}"];
+in [label="{InternalChannel||+ supports(r) boolean   // не null и не blank\l+ send(r) NotificationResult\l}"];
+mx [label="{MatrixChannel  (вариант 16, А)|~ DETAILS_PREFIX = \"MATRIX sent to \"\l|+ supports(r) boolean   // ! или # + имя\l+ send(r) NotificationResult\l}", fillcolor="#E2F0D9", color="#548235"];
+f [label="{ChannelFactory||+ get(ChannelType) NotificationChannel\l  // switch: EMAIL, SMS, INTERNAL, MATRIX\l}"];
+s [label="{NotificationService|- factory : ChannelFactory  «final»\l|+ NotificationService(ChannelFactory)\l+ notify(NotificationRequest) NotificationResult\l- validate(NotificationRequest) String   // A1\l}"];
+t [label="{«enum»\nChannelType|EMAIL\lSMS\lINTERNAL\lMATRIX  (вариант 16)\l}"];
+rq [label="{«record»\nNotificationRequest|type : ChannelType\lrecipient : String\lmessage : String\l}"];
+rs [label="{«record»\nNotificationResult|success : boolean\ldetails : String\l}"];
+csv [label="{NotificationCsvLoader|+ process(Path, NotificationService) List\<LineResult\>\l}|{«record» LineResult|lineNumber, raw, expected, result\l+ actual() String  // OK / FAIL\l}"];
+sc [label="{SelfCheck|- protocol : List\<NotificationResult\>\l|+ main(String[])\l~ addMatrixCount(NotificationResult) int  (вариант 16, Б)\l- runUnitChecks() / runDataChecks() / runInteractive()\l}|{FakeChannel · MapChannelFactory\n(фейки для DI, Map\<ChannelType, NotificationChannel\>)}"];
+em -> ch [label="implements", arrowhead=empty, style=dashed];
+sms -> ch [label="implements", arrowhead=empty, style=dashed];
+in -> ch [label="implements", arrowhead=empty, style=dashed];
+mx -> ch [label="implements", arrowhead=empty, style=dashed, color="#548235"];
+f -> em [label="creates", style=dashed, arrowhead=open];
+f -> sms [label="creates", style=dashed, arrowhead=open];
+f -> in [label="creates", style=dashed, arrowhead=open];
+f -> mx [label="creates", style=dashed, arrowhead=open, color="#548235"];
+f -> t [label="uses", style=dashed, arrowhead=open];
+s -> f [label="1  (DI через конструктор)", arrowtail=odiamond, dir=both];
+s -> ch [label="uses", style=dashed, arrowhead=open];
+ch -> rq [label="uses", style=dashed, arrowhead=open];
+ch -> rs [label="returns", style=dashed, arrowhead=open];
+rq -> t [label="type", arrowhead=open];
+csv -> s [label="notify", style=dashed, arrowhead=open];
+sc -> csv [label="uses", style=dashed, arrowhead=open];
+sc -> s [label="uses", style=dashed, arrowhead=open];
+{rank=same; em; sms; in; mx}
+}

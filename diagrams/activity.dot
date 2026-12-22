@@ -1,0 +1,35 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=0.3, nodesep=0.4, ranksep=0.4, label="Activity: NotificationService.notify (вариант 16)", labelloc=t, fontname="Times New Roman,", fontsize=14];
+node [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=11, color="#2F5597", fillcolor="#EAF2F8", margin="0.14,0.08"];
+edge [fontname="Times New Roman,", fontsize=10, color="#555555"];
+start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+end [label="Завершение", shape=oval, fillcolor="#FCE4D6", color="#C65911"];
+n1 [label="Получить NotificationRequest\n(type, recipient, message)", shape=parallelogram, fillcolor="#E4DFEC", color="#7030A0"];
+n2 [label="A1: проверить общие данные запроса (validate)\nrequest ≠ null; type ≠ null;\nrecipient не null и не пустой; message не null и не пустой"];
+d2 [label="Общие данные\nкорректны?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+e2 [label="Вернуть NotificationResult(false,\n\"invalid request: <причина>\")", fillcolor="#FDE9E7", color="#C00000"];
+n3 [label="Выбрать NotificationChannel\nfactory.get(type): EMAIL / SMS / INTERNAL / MATRIX"];
+n4 [label="Канал поддерживает адресата?\nc.supports(r)", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+v1 [label="Вариант 16, часть А — MatrixChannel.supports:\nroom id начинается с «!» или «#»\nи после префикса есть имя", shape=note, fillcolor="#E2F0D9", color="#548235"];
+n5 [label="Отправить через общий интерфейс\nc.send(r)"];
+n6 [label="Зафиксировать NotificationResult\n(success = true, details)", shape=parallelogram, fillcolor="#E4DFEC", color="#7030A0"];
+n7 [label="Вернуть ошибку валидации\nNotificationResult(false, \"invalid recipient\")", fillcolor="#FDE9E7", color="#C00000"];
+b1 [label="Вариант 16, часть Б — SelfCheck.addMatrixCount(r):\nдобавить результат в протокол", fillcolor="#E2F0D9", color="#548235", style="rounded,dashed,filled"];
+b2 [label="success и details\nначинается с \"MATRIX sent to\"?", shape=diamond, fillcolor="#E2F0D9", color="#548235"];
+b3 [label="Вернуть число MATRIX-отправок\nв протоколе (базовый набор → 0)", fillcolor="#E2F0D9", color="#548235", style="rounded,dashed,filled"];
+start -> n1 -> n2 -> d2;
+d2 -> n3 [label="да"];
+d2 -> e2 [label="нет"];
+n3 -> n4;
+n4 -> n5 [label="да"];
+n4 -> n7 [label="нет"];
+v1 -> n4 [style=dotted, arrowhead=none, color="#548235"];
+n5 -> n6 -> end;
+n7 -> end;
+e2 -> end;
+end -> b1 [style=dashed, color="#548235", label="результат в SelfCheck"];
+b1 -> b2;
+b2 -> b3 [label="да: +1", color="#548235"];
+b2 -> b3 [label="нет: без изменений", color="#548235"];
+{rank=same; n4; v1}
+}
