@@ -35,7 +35,7 @@ call :build
 java -cp out ru.edu.pr12.%CLS%
 echo.
 echo SelfCheck with old expectations (check "+7999000000" must now be updated):
-java -cp out ru.edu.pr12.SelfCheck | findstr /c:"Unit:" /c:"FAIL"
+java -cp out ru.edu.pr12.SelfCheck | findstr /b /c:"Unit:" /c:"FAIL"
 powershell -NoProfile -Command "$p=(Resolve-Path '%SRC%').Path; $t=[IO.File]::ReadAllText($p); [IO.File]::WriteAllText($p, $t.Replace('MIN_LENGTH = 12;', 'MIN_LENGTH = 11;'))"
 echo.
 echo ===== RESTORED: =====
